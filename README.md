@@ -14,6 +14,10 @@ A small to-do list web API that is **packaged** with Docker, **built, tested and
 
 ## Architecture
 
+![Architecture diagram](docs/architecture.png)
+
+Text version (the diagram source is `docs/architecture.html`):
+
 ```
  developer ──git push──▶ GitHub ──▶ GitHub Actions: build → test → package → push image (ghcr.io)
 
@@ -28,7 +32,7 @@ A small to-do list web API that is **packaged** with Docker, **built, tested and
 
 ## Requirements
 
-- Docker Desktop (or Docker Engine + Compose v2)
+- Docker Desktop (or Docker Engine with the Compose plugin)
 - At least 8 GB RAM
 - Python 3.12 only if you want to run the tests without Docker
 
