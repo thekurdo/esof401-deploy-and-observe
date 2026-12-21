@@ -1,6 +1,9 @@
 """Send a mix of normal, failing and slow requests to the Task API.
 
-Usage:  python scripts/generate_traffic.py [--url http://localhost:8000] [--rounds 60]
+Usage:  python scripts/generate_traffic.py [--url http://127.0.0.1:8000] [--rounds 60]
+
+The default uses 127.0.0.1 instead of "localhost": the ports are bound to IPv4 only, and on
+Windows "localhost" is tried as IPv6 (::1) first, which adds about 2 seconds to every request.
 Only the Python standard library is used, so no installation is needed.
 """
 import argparse
@@ -26,7 +29,7 @@ def call(base: str, method: str, path: str, body: dict | None = None) -> int:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--url", default="http://localhost:8000")
+    parser.add_argument("--url", default="http://127.0.0.1:8000")
     parser.add_argument("--rounds", type=int, default=60)
     parser.add_argument("--delay", type=float, default=0.5, help="seconds between rounds")
     args = parser.parse_args()
@@ -63,7 +66,7 @@ def main() -> None:
             results[call(args.url, "GET", f"/simulate/slow?seconds={random.choice([1.2, 1.8, 2.5])}")] += 1
 
         if (i + 1) % 10 == 0:
-            print(f"round {i + 1}/{args.rounds}: {dict(sorted(results.items()))}")
+            print(f"round {i + 1}/{args.rounds}: {dict(sorted(results.items()))}", flush=True)
         time.sleep(args.delay)
 
     print("done. responses by status code:", dict(sorted(results.items())))

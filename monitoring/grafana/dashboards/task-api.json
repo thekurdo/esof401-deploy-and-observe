@@ -35,6 +35,16 @@
           ]
         },
         "options": []
+      },
+      {
+        "name": "search",
+        "label": "Search logs",
+        "type": "textbox",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        }
       }
     ]
   },
@@ -321,8 +331,8 @@
     {
       "id": 6,
       "type": "timeseries",
-      "title": "Response time p95 by endpoint",
-      "description": "",
+      "title": "Response time (all endpoints): p50 / p95 / p99",
+      "description": "95% of requests are faster than the p95 line",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -335,9 +345,27 @@
       },
       "targets": [
         {
-          "expr": "histogram_quantile(0.95, sum by (le, path) (rate(http_request_duration_seconds_bucket[1m])))",
-          "legendFormat": "{{path}}",
+          "expr": "histogram_quantile(0.50, sum by (le) (rate(http_request_duration_seconds_bucket[1m])))",
+          "legendFormat": "p50 (median)",
           "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[1m])))",
+          "legendFormat": "p95",
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "expr": "histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket[1m])))",
+          "legendFormat": "p99",
+          "refId": "C",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -460,7 +488,7 @@
     {
       "id": 9,
       "type": "logs",
-      "title": "Application logs (filter with the 'level' variable above)",
+      "title": "Application logs (use 'Log level' and 'Search logs' above)",
       "description": "",
       "datasource": {
         "type": "loki",
@@ -474,7 +502,7 @@
       },
       "targets": [
         {
-          "expr": "{service=\"app\", level=~\"$level\"} | json",
+          "expr": "{service=\"app\", level=~\"$level\"} |= \"$search\"",
           "queryType": "range",
           "refId": "A",
           "datasource": {
