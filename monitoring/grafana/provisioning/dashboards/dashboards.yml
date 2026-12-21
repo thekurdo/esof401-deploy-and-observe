@@ -1,0 +1,10 @@
+# Load every dashboard JSON file found in /var/lib/grafana/dashboards
+apiVersion: 1
+
+providers:
+  - name: task-api
+    folder: Task API
+    type: file
+    disableDeletion: true
+    options:
+      path: /var/lib/grafana/dashboards

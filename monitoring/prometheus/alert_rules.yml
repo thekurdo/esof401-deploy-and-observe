@@ -1,0 +1,36 @@
+groups:
+  - name: task-api-alerts
+    rules:
+      # The application cannot be scraped (container stopped or crashed)
+      - alert: TaskApiDown
+        expr: up{job="task-api"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Task API is down"
+          description: "Prometheus could not scrape the task-api /metrics endpoint for 30 seconds."
+
+      # More than 5% of requests end with a 5xx error
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(http_requests_total{status=~"5.."}[1m]))
+            / sum(rate(http_requests_total[1m])) > 0.05
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "High 5xx error rate on Task API"
+          description: "{{ $value | humanizePercentage }} of requests failed in the last minute."
+
+      # 95% of requests should finish in under 1 second
+      - alert: SlowResponses
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(http_request_duration_seconds_bucket[1m]))) > 1
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Task API p95 latency is above 1 second"
+          description: "p95 response time is {{ $value | humanizeDuration }}."
