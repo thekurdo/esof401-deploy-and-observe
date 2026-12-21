@@ -108,7 +108,7 @@ The same tests run in the pipeline on every push.
 
 1. **Build** – install dependencies, compile and import the app
 2. **Test** – run `pytest`, upload the test report
-3. **Package** – build the Docker image, start it and call `/health` (smoke test), then push it to `ghcr.io/thekurdo/task-api` tagged with the commit SHA and `latest`
+3. **Package** – build the Docker image, start it and call `/health` (smoke test), then push it to `ghcr.io/thekurdo/esof401-deploy-and-observe` tagged with the commit SHA and `latest`
 
 ## Project structure
 

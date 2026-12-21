@@ -12,7 +12,7 @@ permissions:
   packages: write           # needed to push the image to ghcr.io
 
 env:
-  IMAGE: ghcr.io/${{ github.repository_owner }}/task-api
+  IMAGE: ghcr.io/${{ github.repository }}   # e.g. ghcr.io/thekurdo/esof401-deploy-and-observe
 
 jobs:
   build:
